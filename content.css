@@ -1,0 +1,58 @@
+/* content.css — Salesforce Setup SIID Connector */
+
+.siid-connector-btn {
+  position: relative !important;
+  background: transparent !important;
+  border: none !important;
+  cursor: pointer !important;
+  padding: 0.5rem !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: all 0.2s ease !important;
+  border-radius: 0.25rem !important;
+}
+
+.siid-connector-btn:hover  { background-color: rgba(0, 122, 204, 0.1) !important; }
+.siid-connector-btn:active { background-color: rgba(0, 122, 204, 0.2) !important; }
+.siid-connector-btn:disabled { opacity: 0.6 !important; cursor: not-allowed !important; }
+
+.siid-connector-btn .slds-icon       { width: 1.25rem !important; height: 1.25rem !important; }
+
+.slds-icon-text-success { color: #04844B !important; }
+.slds-icon-text-error   { color: #EA001E !important; }
+
+.siid-connector-icon {
+  display: flex !important;
+  align-items: center !important;
+  margin: 0 !important;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+.slds-icon-spin { animation: spin 1s linear infinite; }
+
+.siid-connector-btn::after {
+  content: attr(title);
+  position: absolute;
+  bottom: -2.5rem;
+  right: 0;
+  background-color: #16325c;
+  color: white;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.25rem;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  z-index: 9999;
+}
+.siid-connector-btn:hover::after { opacity: 1; }
+
+@media (prefers-color-scheme: dark) {
+  .siid-connector-btn .slds-icon       { opacity: 0.9; }
+  .siid-connector-btn:hover .slds-icon { opacity: 1; }
+}

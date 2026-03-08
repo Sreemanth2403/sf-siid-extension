@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Salesforce Setup — SIID Connector</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      width: 400px;
+      min-height: 320px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+                   'Helvetica Neue', Arial, sans-serif;
+      background: #f4f6f9;
+      color: #16325c;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #007ACC 0%, #005A9E 100%);
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+    .header h1 {
+      font-size: 18px; font-weight: 600; margin-bottom: 5px;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    .header p { font-size: 12px; opacity: 0.9; }
+
+    .content { padding: 20px; }
+
+    .section {
+      background: white; border-radius: 8px; padding: 15px;
+      margin-bottom: 15px; box-shadow: 0 1px 3px rgba(0,0,0,.1);
+    }
+    .section h2 { font-size: 14px; font-weight: 600; margin-bottom: 12px; color: #16325c; }
+
+    .form-group { margin-bottom: 15px; }
+    .form-group:last-child { margin-bottom: 0; }
+
+    label { display: block; font-size: 12px; font-weight: 500; margin-bottom: 6px; color: #3e3e3c; }
+
+    .path-row {
+      display: flex; gap: 8px; align-items: center;
+    }
+
+    input[type="text"] {
+      flex: 1; padding: 8px 12px; border: 1px solid #c9c9c9;
+      border-radius: 4px; font-size: 13px; font-family: inherit; transition: border-color .2s;
+      background: #f9f9f9; color: #3e3e3c;
+    }
+    input[type="text"]:focus {
+      outline: none; border-color: #007ACC;
+      box-shadow: 0 0 0 2px rgba(0,122,204,.1);
+    }
+    input[type="text"][readonly] { cursor: default; }
+
+    .browse-btn {
+      padding: 8px 12px;
+      background: #f4f6f9; color: #16325c;
+      border: 1px solid #c9c9c9; border-radius: 4px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      white-space: nowrap; transition: all .2s;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .browse-btn:hover { background: #e8eaed; border-color: #007ACC; color: #007ACC; }
+
+    /* hidden file input */
+    #folderPicker { display: none; }
+
+    .hint { font-size: 11px; color: #706e6b; margin-top: 4px; }
+
+    .button {
+      width: 100%; padding: 10px;
+      background: linear-gradient(135deg, #007ACC 0%, #005A9E 100%);
+      color: white; border: none; border-radius: 4px;
+      font-size: 13px; font-weight: 600; cursor: pointer; transition: all .2s;
+    }
+    .button:hover {
+      background: linear-gradient(135deg, #0098FF 0%, #007ACC 100%);
+      transform: translateY(-1px); box-shadow: 0 4px 8px rgba(0,122,204,.3);
+    }
+    .button:active { transform: translateY(0); }
+
+    .button.secondary {
+      background: #f4f6f9; color: #16325c;
+      border: 1px solid #c9c9c9; margin-top: 8px;
+    }
+    .button.secondary:hover {
+      background: #e8eaed; transform: translateY(-1px);
+      box-shadow: 0 2px 4px rgba(0,0,0,.1);
+    }
+
+    .status { padding: 10px; border-radius: 4px; font-size: 12px; margin-bottom: 15px; display: none; }
+    .status.success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .status.error   { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+
+    .quick-action { text-align: center; padding: 15px; }
+    .quick-action-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 20px;
+      background: linear-gradient(135deg, #04844B 0%, #036939 100%);
+      color: white; border: none; border-radius: 6px;
+      font-size: 14px; font-weight: 600; cursor: pointer; transition: all .2s;
+    }
+    .quick-action-btn:hover {
+      background: linear-gradient(135deg, #05A357 0%, #04844B 100%);
+      transform: translateY(-2px); box-shadow: 0 4px 12px rgba(4,132,75,.3);
+    }
+    .quick-action-btn:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+    .info-box {
+      background: #e8f4ff; border: 1px solid #b3d9ff; border-radius: 6px;
+      padding: 12px; font-size: 12px; line-height: 1.5; color: #014361;
+      margin-bottom: 15px;
+    }
+    .info-box strong { display: block; margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>
+      <svg width="24" height="24" viewBox="0 0 100 100">
+        <rect x="5" y="5" width="90" height="90" rx="18" ry="18" fill="#3d2b6b"/>
+        <polygon points="20,95 95,20 95,95" fill="#ff6a00"/>
+      </svg>
+      Salesforce Setup
+    </h1>
+    <p>SIID Connector — open your org in one click</p>
+  </div>
+
+  <div class="content">
+
+    <div id="status" class="status"></div>
+
+    <div class="quick-action">
+      <!-- <button id="quickOpenBtn" class="quick-action-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
+          <path d="M13 7h-2v4H7v2h4v4h2v-4h4v-2h-4V7zm-1-5C6.48 2 2 6.48
+                   2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41
+                   0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/>
+        </svg>
+        Open Current Org in SIID
+      </button> -->
+    </div>
+
+    <div class="info-box">
+      <strong>💡 Quick Tip</strong>
+      Look for the SIID icon in your Salesforce toolbar (top-right corner) for
+      instant one-click access — no need to open this popup every time!
+    </div>
+
+    <div class="section">
+      <h2>⚙️ Configuration</h2>
+
+      <div class="form-group">
+        <label for="projectPath">Project Root Path</label>
+        <div class="path-row">
+          <input type="text" id="projectPath" readonly placeholder="Click Browse to select a folder…">
+          <button class="browse-btn" id="browseBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0
+                       2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/>
+            </svg>
+            Browse
+          </button>
+        </div>
+        <!-- hidden folder picker -->
+        <input type="file" id="folderPicker" webkitdirectory>
+        <div class="hint">Select the root folder where Salesforce projects will be saved.</div>
+      </div>
+
+      <button id="saveBtn" class="button">Save Settings</button>
+      <button id="resetBtn" class="button secondary">Reset to Defaults</button>
+    </div>
+
+    <div class="section">
+      <h2>ℹ️ How It Works</h2>
+      <div style="font-size:12px;line-height:1.7;color:#3e3e3c;">
+        <ol style="margin-left:18px;margin-top:6px;">
+          <li style="margin-bottom:6px;">
+            Click the SIID icon in the Salesforce toolbar (or the button above).
+          </li>
+          <li style="margin-bottom:6px;">
+            The connector reads your active Salesforce session automatically —
+            no username or password needed.
+          </li>
+          <li style="margin-bottom:6px;">
+            SIID creates or opens your Salesforce project folder and authorizes
+            the org using the Salesforce CLI.
+          </li>
+          <li>All metadata is retrieved so you can start coding straight away.</li>
+        </ol>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
